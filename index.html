@@ -1,0 +1,600 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GlowBeauty — Premium Makeup & Skincare</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div id="loader">
+  <div style="text-align:center;">
+    <div style="position:relative; width:96px; height:96px; margin:0 auto 24px;">
+      <svg width="96" height="96" viewBox="0 0 66 66">
+        <circle cx="33" cy="33" r="28" fill="none" stroke="url(#lg1)" stroke-width="4" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#B76E79"/>
+            <stop offset="50%" style="stop-color:#DE6B8A"/>
+            <stop offset="100%" style="stop-color:#9B2335"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+        <i id="loaderIcon" class="fas fa-spa" style="font-size:22px;"></i>
+      </div>
+    </div>
+    <h2 class="font-display grad-text" style="font-size:28px;font-weight:600;margin-bottom:4px;">GlowBeauty</h2>
+    <p style="color:rgba(183,110,121,.7);font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:20px;">Loading Beauty...</p>
+    <div style="width:180px;height:4px;background:rgba(255,255,255,.3);border-radius:4px;overflow:hidden;margin:0 auto;">
+      <div id="loadBar" style="width:0%;height:100%;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toastBox" style="position:fixed;top:16px;right:16px;z-index:9000;display:flex;flex-direction:column;gap:10px;pointer-events:none;"></div>
+
+<div id="prodModal" onclick="modalBg(event)">
+  <div id="modalBox">
+    <div style="position:relative;">
+  
+      <button onclick="closeModal()" style="position:absolute;top:14px;right:14px;z-index:10;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.12);color:#555;font-size:14px;transition:transform .2s,background .2s;" onmouseover="this.style.background='white';this.style.transform='scale(1.1)';" onmouseout="this.style.background='rgba(255,255,255,.9)';this.style.transform='scale(1)';">
+        <i class="fas fa-times"></i>
+      </button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;" id="modalGrid">
+        <div style="position:relative;aspect-ratio:1;overflow:hidden;background:var(--pink);" id="modalImgCol">
+          <img id="modalImg" src="" alt="" style="width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease);">
+          <div id="modalBadge" style="position:absolute;top:14px;left:14px;padding:4px 12px;border-radius:999px;color:white;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 2px 8px rgba(0,0,0,.15);display:none;"></div>
+          <button id="modalWishBtn" onclick="toggleModalWish()" class="wish-btn" style="position:absolute;top:14px;right:50px;">
+            <i class="far fa-heart"></i>
+          </button>
+        </div>
+        <div style="padding:32px 28px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <p id="modalCat" style="font-size:11px;text-transform:uppercase;letter-spacing:.25em;color:var(--rg);font-weight:600;margin-bottom:6px;"></p>
+            <h2 id="modalName" class="font-display" style="font-size:2rem;font-weight:600;color:#2d1f1f;line-height:1.2;margin-bottom:10px;"></h2>
+            <div id="modalStars" style="display:flex;align-items:center;gap:4px;margin-bottom:16px;"></div>
+            <p id="modalDesc" style="font-size:13.5px;color:var(--text2);line-height:1.75;margin-bottom:22px;"></p>
+            <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:20px;">
+              <span id="modalPrice" class="font-display grad-text" style="font-size:2.2rem;font-weight:600;"></span>
+            </div>
+            <div id="modalShades" style="margin-bottom:24px;"></div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+              <div style="display:flex;align-items:center;gap:8px;border:1.5px solid rgba(183,110,121,.22);border-radius:100px;padding:6px 14px;">
+                <button class="qty-btn" onclick="mdlQty(-1)" style="width:28px;height:28px;font-size:11px;"><i class="fas fa-minus"></i></button>
+                <span id="mdlQtyVal" style="width:28px;text-align:center;font-weight:600;font-size:15px;">1</span>
+                <button class="qty-btn" onclick="mdlQty(1)" style="width:28px;height:28px;font-size:11px;"><i class="fas fa-plus"></i></button>
+              </div>
+              <button onclick="addFromModal()" class="grad-btn ripple-host" style="flex:1;padding:13px;border-radius:100px;color:white;font-weight:600;font-size:13px;border:none;cursor:pointer;position:relative;overflow:hidden;letter-spacing:.03em;">
+                <i class="fas fa-shopping-bag" style="margin-right:8px;"></i>Add to Cart
+                <div class="absolute inset-0 shimmer-bg opacity-0 hover:opacity-100" style="transition:opacity .3s;"></div>
+              </button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:16px;padding-top:16px;border-top:1px solid rgba(183,110,121,.12);">
+              <div style="font-size:11px;color:var(--text2);"><i class="fas fa-leaf" style="color:var(--rg);font-size:16px;display:block;margin-bottom:4px;"></i>Cruelty-Free</div>
+              <div style="font-size:11px;color:var(--text2);"><i class="fas fa-truck" style="color:var(--rg);font-size:16px;display:block;margin-bottom:4px;"></i>Free Shipping</div>
+              <div style="font-size:11px;color:var(--text2);"><i class="fas fa-undo" style="color:var(--rg);font-size:16px;display:block;margin-bottom:4px;"></i>30-Day Returns</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="loginPage" class="page login-bg" style="min-height:100vh;position:relative;overflow:hidden;">
+
+  <div class="particle" style="width:130px;height:130px;background:var(--rg);opacity:.1;top:6%;left:4%;animation:particleDrift 7s ease-in-out infinite;"></div>
+  <div class="particle" style="width:80px;height:80px;background:var(--rg2);opacity:.1;top:30%;right:6%;animation:particleDrift 9s ease-in-out infinite reverse;animation-delay:1s;"></div>
+  <div class="particle" style="width:55px;height:55px;background:var(--nude);opacity:.15;bottom:18%;left:22%;animation:float 5s ease-in-out infinite;animation-delay:2s;"></div>
+  <div class="particle" style="width:100px;height:100px;background:var(--lav);opacity:.12;bottom:8%;right:8%;animation:floatX 6s ease-in-out infinite;animation-delay:.5s;"></div>
+  <div class="particle" style="width:45px;height:45px;background:var(--peach);opacity:.18;top:50%;left:48%;animation:particleDrift 8s ease-in-out infinite;animation-delay:1.5s;"></div>
+  <div class="particle" style="width:60px;height:60px;background:var(--rg);opacity:.08;top:15%;right:25%;animation:float 4s ease-in-out infinite;animation-delay:3s;"></div>
+
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;position:relative;z-index:10;">
+    <div style="width:100%;max-width:440px;">
+      <div style="text-align:center;margin-bottom:32px;animation:fadeInDown .7s var(--ease);">
+        <div style="display:inline-flex;align-items:center;justify-content:center;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.65);backdrop-filter:blur(8px);box-shadow:0 0 32px rgba(183,110,121,.3);margin-bottom:18px;animation:pulseGlow 2.5s ease-in-out infinite;">
+          <i class="fas fa-spa" style="font-size:30px;color:var(--rg);"></i>
+        </div>
+        <h1 class="font-display grad-text" style="font-size:2.8rem;font-weight:700;letter-spacing:-.01em;">GlowBeauty</h1>
+        <p style="color:var(--text2);font-size:13px;margin-top:6px;letter-spacing:.08em;">Discover Your Inner Radiance</p>
+      </div>
+      <div class="glass" style="border-radius:28px;padding:36px 32px;box-shadow:0 24px 60px rgba(61,46,46,.12);animation:fadeInUp .7s var(--ease) .2s both;">
+        <h2 class="font-display" style="font-size:1.65rem;text-align:center;color:#2d1f1f;margin-bottom:4px;">Welcome Back</h2>
+        <p style="text-align:center;color:#aaa;font-size:13px;margin-bottom:28px;">Sign in to continue your beauty journey</p>
+
+        <form id="loginForm" style="display:flex;flex-direction:column;gap:18px;">
+          <div>
+            <label style="display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;">Email Address</label>
+            <div style="position:relative;">
+              <i class="fas fa-envelope" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:rgba(183,110,121,.5);font-size:13px;"></i>
+              <input type="email" id="loginEmail" required placeholder="your@email.com" class="inp" style="width:100%;padding:14px 14px 14px 42px;border-radius:16px;font-size:14px;background:rgba(253,232,239,.4);">
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:13px;font-weight:500;color:var(--text2);margin-bottom:6px;">Password</label>
+            <div style="position:relative;">
+              <i class="fas fa-lock" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:rgba(183,110,121,.5);font-size:13px;"></i>
+              <input type="password" id="loginPwd" required placeholder="••••••••" class="inp" style="width:100%;padding:14px 46px 14px 42px;border-radius:16px;font-size:14px;background:rgba(253,232,239,.4);">
+              <button type="button" onclick="togglePwd()" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:rgba(183,110,121,.5);font-size:13px;transition:color .2s;" onmouseover="this.style.color='var(--rg)'" onmouseout="this.style.color='rgba(183,110,121,.5)'">
+                <i id="eyeIc" class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" style="accent-color:var(--rg);width:15px;height:15px;"> Remember me
+            </label>
+            <a href="#" style="color:var(--rg);font-weight:500;text-decoration:none;transition:color .2s;" onmouseover="this.style.color='var(--rg2)'" onmouseout="this.style.color='var(--rg)'">Forgot Password?</a>
+          </div>
+          <button type="submit" class="grad-btn ripple-host" id="loginBtn" style="padding:15px;border-radius:16px;color:white;font-weight:600;font-size:14px;border:none;cursor:pointer;letter-spacing:.04em;box-shadow:0 8px 24px rgba(183,110,121,.35);position:relative;overflow:hidden;">
+            <span id="loginBtnTxt">Sign In</span>
+            <div style="position:absolute;inset:0;" class="shimmer-bg" id="loginShimmer" style="opacity:0;"></div>
+          </button>
+        </form>
+        <div style="position:relative;margin:24px 0;text-align:center;">
+          <div style="height:1px;background:rgba(183,110,121,.15);"></div>
+          <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:0 14px;font-size:12px;color:#bbb;">or continue with</span>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button style="flex:1;padding:12px;border-radius:14px;border:1.5px solid rgba(183,110,121,.2);background:white;cursor:pointer;transition:background .25s,transform .2s,box-shadow .25s;" onmouseover="this.style.background='var(--pink)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 18px rgba(183,110,121,.18)';" onmouseout="this.style.background='white';this.style.transform='none';this.style.boxShadow='none';">
+            <i class="fab fa-google" style="color:#ea4335;font-size:16px;"></i>
+          </button>
+          <button style="flex:1;padding:12px;border-radius:14px;border:1.5px solid rgba(183,110,121,.2);background:white;cursor:pointer;transition:background .25s,transform .2s,box-shadow .25s;" onmouseover="this.style.background='var(--pink)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 18px rgba(183,110,121,.18)';" onmouseout="this.style.background='white';this.style.transform='none';this.style.boxShadow='none';">
+            <i class="fab fa-apple" style="font-size:16px;color:#333;"></i>
+          </button>
+          <button style="flex:1;padding:12px;border-radius:14px;border:1.5px solid rgba(183,110,121,.2);background:white;cursor:pointer;transition:background .25s,transform .2s,box-shadow .25s;" onmouseover="this.style.background='var(--pink)';this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 18px rgba(183,110,121,.18)';" onmouseout="this.style.background='white';this.style.transform='none';this.style.boxShadow='none';">
+            <i class="fab fa-facebook-f" style="font-size:16px;color:#1877f2;"></i>
+          </button>
+        </div>
+
+        <p style="text-align:center;font-size:13px;color:#bbb;margin-top:24px;">
+          Don't have an account?
+          <a href="#" style="color:var(--rg);font-weight:600;text-decoration:none;" onmouseover="this.style.color='var(--rg2)'" onmouseout="this.style.color='var(--rg)'">Sign Up</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="mainApp" class="hidden">
+
+  <nav id="navbar">
+    <div style="max-width:1280px;margin:0 auto;padding:0 20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;height:68px;">
+        <a href="#" onclick="goto('home');return false;" style="display:flex;align-items:center;gap:10px;text-decoration:none;">
+          <div class="grad-btn" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(183,110,121,.3);">
+            <i class="fas fa-spa" style="color:white;font-size:14px;"></i>
+          </div>
+          <span class="font-display grad-text" style="font-size:1.5rem;font-weight:700;">GlowBeauty</span>
+        </a>
+        <div style="display:none;" id="desktopNav" class="desktop-nav">
+          <div style="display:flex;align-items:center;gap:32px;">
+            <a href="#" onclick="goto('home');return false;" class="nav-link is-active" data-nav="home" style="font-size:14px;font-weight:500;color:var(--text);text-decoration:none;">Home</a>
+            <a href="#" onclick="goto('products');return false;" class="nav-link" data-nav="products" style="font-size:14px;font-weight:500;color:var(--text);text-decoration:none;">Products</a>
+            <a href="#" onclick="goto('wishlist');return false;" class="nav-link" data-nav="wishlist" style="font-size:14px;font-weight:500;color:var(--text);text-decoration:none;position:relative;">
+              <i class="fas fa-heart" style="font-size:18px;"></i>
+              <span id="wishBadge" style="position:absolute;top:-8px;right:-14px;width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:700;color:white;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(183,110,121,.4);" class="grad-btn">0</span>
+            </a>
+            <a href="#" onclick="goto('cart');return false;" class="nav-link" data-nav="cart" style="font-size:14px;font-weight:500;color:var(--text);text-decoration:none;position:relative;">
+              <i class="fas fa-shopping-bag" style="font-size:18px;"></i>
+              <span id="cartBadge" style="position:absolute;top:-8px;right:-14px;width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:700;color:white;display:none;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(183,110,121,.4);" class="grad-btn">0</span>
+            </a>
+            <button onclick="doLogout()" style="background:none;border:none;cursor:pointer;color:var(--text2);font-size:15px;transition:color .25s;" onmouseover="this.style.color='var(--rg)'" onmouseout="this.style.color='var(--text2)'">
+              <i class="fas fa-sign-out-alt"></i>
+            </button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:18px;" id="mobileNav">
+          <a href="#" onclick="goto('wishlist');return false;" style="color:var(--text);text-decoration:none;position:relative;">
+            <i class="fas fa-heart" style="font-size:20px;"></i>
+            <span id="wishBadgeMob" style="position:absolute;top:-7px;right:-11px;width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:700;color:white;display:none;align-items:center;justify-content:center;" class="grad-btn">0</span>
+          </a>
+          <a href="#" onclick="goto('cart');return false;" style="color:var(--text);text-decoration:none;position:relative;">
+            <i class="fas fa-shopping-bag" style="font-size:20px;"></i>
+            <span id="cartBadgeMob" style="position:absolute;top:-7px;right:-11px;width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:700;color:white;display:none;align-items:center;justify-content:center;" class="grad-btn">0</span>
+          </a>
+          <button onclick="openMenu()" style="background:none;border:none;cursor:pointer;color:var(--text);font-size:22px;line-height:1;"><i class="fas fa-bars"></i></button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+
+  <div id="mobileMenu">
+    <div style="padding:24px 20px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;">
+        <span class="font-display grad-text" style="font-size:1.4rem;font-weight:600;">Menu</span>
+        <button onclick="closeMenu()" style="width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;background:var(--pink);color:var(--rg);font-size:15px;transition:transform .2s;" onmouseover="this.style.transform='rotate(90deg)'" onmouseout="this.style.transform='rotate(0deg)'">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div>
+        <div class="mob-link" onclick="goto('home');closeMenu();"><i class="fas fa-home"></i><span>Home</span></div>
+        <div class="mob-link" onclick="goto('products');closeMenu();"><i class="fas fa-gem"></i><span>Products</span></div>
+        <div class="mob-link" onclick="goto('wishlist');closeMenu();"><i class="fas fa-heart"></i><span>Wishlist</span></div>
+        <div class="mob-link" onclick="goto('cart');closeMenu();"><i class="fas fa-shopping-bag"></i><span>Cart</span></div>
+        <hr style="border:none;border-top:1px solid rgba(183,110,121,.12);margin:16px 0;">
+        <div class="mob-link" onclick="doLogout();closeMenu();" style="color:#e57373;" id="logoutMob">
+          <i class="fas fa-sign-out-alt" style="color:#e57373;"></i><span>Sign Out</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="menuOverlay" onclick="closeMenu()"></div>
+
+  <div id="homePage" class="page active">
+
+    <section style="position:relative;height:100svh;min-height:580px;overflow:hidden;">
+      <div id="heroSlider" style="position:relative;width:100%;height:100%;">
+        <div class="hero-slide active" data-slide="0">
+          <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.58) 0%,rgba(0,0,0,.15) 55%,transparent 100%);z-index:1;"></div>
+          <img src="https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=1920&q=80" alt="">
+          <div style="position:absolute;inset:0;z-index:2;display:flex;align-items:center;">
+            <div style="max-width:1280px;margin:0 auto;padding:0 24px;width:100%;">
+              <div style="max-width:520px;" class="hero-content">
+                <span style="display:inline-block;padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);color:white;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:20px;animation:fadeInDown .7s var(--ease) .2s both;">New Collection 2025</span>
+                <h1 class="font-display hero-h1" style="font-size:clamp(2.4rem,6vw,5rem);font-weight:700;color:white;line-height:1.12;margin-bottom:18px;animation:fadeInUp .8s var(--ease) .35s both;">
+                  Velvet Matte<br><em style="color:var(--peach);">Lipstick</em> Collection
+                </h1>
+                <p class="hero-sub" style="font-size:clamp(.9rem,2vw,1.05rem);color:rgba(255,255,255,.78);max-width:380px;line-height:1.7;margin-bottom:32px;animation:fadeInUp .8s var(--ease) .5s both;">Luxurious colors that last all day. Feel confident with our signature velvet matte formula.</p>
+                <button onclick="goto('products')" class="grad-btn ripple-host" style="padding:15px 36px;border-radius:999px;color:white;font-weight:600;font-size:14px;border:none;cursor:pointer;letter-spacing:.04em;animation:fadeInUp .8s var(--ease) .65s both;position:relative;overflow:hidden;">
+                  Shop Now &nbsp;<i class="fas fa-arrow-right" style="transition:transform .3s;" id="heroArrow1"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-slide inactive" data-slide="1">
+          <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.58) 0%,rgba(0,0,0,.15) 55%,transparent 100%);z-index:1;"></div>
+          <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=1920&q=80" alt="">
+          <div style="position:absolute;inset:0;z-index:2;display:flex;align-items:center;">
+            <div style="max-width:1280px;margin:0 auto;padding:0 24px;width:100%;">
+              <div style="max-width:520px;">
+                <span style="display:inline-block;padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);color:white;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:20px;">Premium Skincare</span>
+                <h1 class="font-display hero-h1" style="font-size:clamp(2.4rem,6vw,5rem);font-weight:700;color:white;line-height:1.12;margin-bottom:18px;">Radiant<br><em style="color:#F5E1DA;">Skin</em> Essentials</h1>
+                <p class="hero-sub" style="font-size:clamp(.9rem,2vw,1.05rem);color:rgba(255,255,255,.78);max-width:380px;line-height:1.7;margin-bottom:32px;">Nourish your skin with nature's finest ingredients. Glow from within.</p>
+                <button onclick="goto('products')" class="grad-btn ripple-host" style="padding:15px 36px;border-radius:999px;color:white;font-weight:600;font-size:14px;border:none;cursor:pointer;position:relative;overflow:hidden;">Explore &nbsp;<i class="fas fa-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-slide inactive" data-slide="2">
+          <div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.58) 0%,rgba(0,0,0,.15) 55%,transparent 100%);z-index:1;"></div>
+          <img src="https://images.unsplash.com/photo-1583241800698-e8ab01830a07?w=1920&q=80" alt="">
+          <div style="position:absolute;inset:0;z-index:2;display:flex;align-items:center;">
+            <div style="max-width:1280px;margin:0 auto;padding:0 24px;width:100%;">
+              <div style="max-width:520px;">
+                <span style="display:inline-block;padding:6px 18px;border-radius:999px;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);color:white;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:20px;">Just Dropped</span>
+                <h1 class="font-display hero-h1" style="font-size:clamp(2.4rem,6vw,5rem);font-weight:700;color:white;line-height:1.12;margin-bottom:18px;">New<br><em style="color:var(--pink);">Arrivals</em> Are Here</h1>
+                <p class="hero-sub" style="font-size:clamp(.9rem,2vw,1.05rem);color:rgba(255,255,255,.78);max-width:380px;line-height:1.7;margin-bottom:32px;">Discover the latest in beauty innovation. Be the first to try our newest products.</p>
+                <button onclick="goto('products')" class="grad-btn ripple-host" style="padding:15px 36px;border-radius:999px;color:white;font-weight:600;font-size:14px;border:none;cursor:pointer;position:relative;overflow:hidden;">Discover &nbsp;<i class="fas fa-arrow-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="position:absolute;bottom:28px;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:8px;" id="heroDots">
+        <div class="slider-dot active" onclick="gotoSlide(0)" data-dot="0"></div>
+        <div class="slider-dot" onclick="gotoSlide(1)" data-dot="1"></div>
+        <div class="slider-dot" onclick="gotoSlide(2)" data-dot="2"></div>
+      </div>
+    </section>
+
+    <section style="background:white;border-bottom:1px solid rgba(183,110,121,.1);">
+      <div style="max-width:1280px;margin:0 auto;padding:24px 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px;" id="featBar">
+        <div class="feat-item sr from-up" style="display:flex;align-items:center;gap:14px;justify-content:center;" style="transition-delay:.0s">
+          <div class="feat-icon"><i class="fas fa-truck" style="color:var(--rg);font-size:16px;"></i></div>
+          <div><p style="font-size:12px;font-weight:600;color:#333;">Free Shipping</p><p style="font-size:10px;color:#aaa;">Orders over $50</p></div>
+        </div>
+        <div class="feat-item sr from-up" style="display:flex;align-items:center;gap:14px;justify-content:center;transition-delay:.1s">
+          <div class="feat-icon"><i class="fas fa-leaf" style="color:var(--rg);font-size:16px;"></i></div>
+          <div><p style="font-size:12px;font-weight:600;color:#333;">100% Organic</p><p style="font-size:10px;color:#aaa;">Natural ingredients</p></div>
+        </div>
+        <div class="feat-item sr from-up" style="display:flex;align-items:center;gap:14px;justify-content:center;transition-delay:.2s">
+          <div class="feat-icon"><i class="fas fa-undo" style="color:var(--rg);font-size:16px;"></i></div>
+          <div><p style="font-size:12px;font-weight:600;color:#333;">Easy Returns</p><p style="font-size:10px;color:#aaa;">30-day policy</p></div>
+        </div>
+        <div class="feat-item sr from-up" style="display:flex;align-items:center;gap:14px;justify-content:center;transition-delay:.3s">
+          <div class="feat-icon"><i class="fas fa-shield-alt" style="color:var(--rg);font-size:16px;"></i></div>
+          <div><p style="font-size:12px;font-weight:600;color:#333;">Secure Payment</p><p style="font-size:10px;color:#aaa;">100% protected</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding:80px 20px;background:var(--cream);">
+      <div style="max-width:1280px;margin:0 auto;">
+        <div style="text-align:center;margin-bottom:48px;" class="sr from-up">
+          <span style="font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--rg);font-weight:600;">Curated For You</span>
+          <h2 class="font-display" style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:600;color:#2d1f1f;margin-top:8px;">Featured Products</h2>
+          <div style="width:56px;height:2px;background:linear-gradient(90deg,var(--rg),var(--rg2));border-radius:2px;margin:14px auto 0;"></div>
+        </div>
+        <div id="featProds" style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px;"></div>
+        <div style="text-align:center;margin-top:44px;" class="sr from-up">
+          <button onclick="goto('products')" class="grad-btn ripple-host" style="padding:14px 36px;border-radius:999px;color:white;font-weight:600;font-size:14px;border:none;cursor:pointer;position:relative;overflow:hidden;">
+            View All Products &nbsp;<i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="grad-bg" style="padding:80px 20px;position:relative;overflow:hidden;">
+      <div style="max-width:1280px;margin:0 auto;position:relative;z-index:1;">
+        <div style="text-align:center;margin-bottom:48px;" class="sr from-up">
+          <span style="font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--rg);font-weight:600;">Browse By</span>
+          <h2 class="font-display" style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:600;color:#2d1f1f;margin-top:8px;">Shop Categories</h2>
+          <div style="width:56px;height:2px;background:linear-gradient(90deg,var(--rg),var(--rg2));border-radius:2px;margin:14px auto 0;"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;" id="catGrid">
+          <div onclick="filterCat('lipstick')" class="cat-card glass" style="border-radius:24px;padding:28px 20px;text-align:center;box-shadow:0 6px 20px rgba(183,110,121,.1);" class="sr from-scale">
+            <div class="cat-icon" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#fee2e2,#fce7f3);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px;">💄</div>
+            <h3 class="font-display" style="font-size:1.15rem;font-weight:600;color:#2d1f1f;">Lipstick</h3>
+            <p style="font-size:11px;color:#bbb;margin-top:4px;">24 Products</p>
+          </div>
+          <div onclick="filterCat('foundation')" class="cat-card glass" style="border-radius:24px;padding:28px 20px;text-align:center;box-shadow:0 6px 20px rgba(183,110,121,.1);">
+            <div class="cat-icon" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#fef3c7,#ffedd5);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px;">🧴</div>
+            <h3 class="font-display" style="font-size:1.15rem;font-weight:600;color:#2d1f1f;">Foundation</h3>
+            <p style="font-size:11px;color:#bbb;margin-top:4px;">18 Products</p>
+          </div>
+          <div onclick="filterCat('eyeshadow')" class="cat-card glass" style="border-radius:24px;padding:28px 20px;text-align:center;box-shadow:0 6px 20px rgba(183,110,121,.1);">
+            <div class="cat-icon" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#ede9fe,#fce7f3);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px;">🎨</div>
+            <h3 class="font-display" style="font-size:1.15rem;font-weight:600;color:#2d1f1f;">Eyeshadow</h3>
+            <p style="font-size:11px;color:#bbb;margin-top:4px;">15 Products</p>
+          </div>
+          <div onclick="filterCat('skincare')" class="cat-card glass" style="border-radius:24px;padding:28px 20px;text-align:center;box-shadow:0 6px 20px rgba(183,110,121,.1);">
+            <div class="cat-icon" style="width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,#d1fae5,#ecfdf5);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:32px;">🌿</div>
+            <h3 class="font-display" style="font-size:1.15rem;font-weight:600;color:#2d1f1f;">Skincare</h3>
+            <p style="font-size:11px;color:#bbb;margin-top:4px;">20 Products</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+   <section class="py-20 md:py-28" style="background:#FEFAF8;">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="relative rounded-3xl overflow-hidden shadow-2xl reveal">
+                    <img src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?w=1200&q=80" alt="Promo" class="w-full h-64 md:h-96 object-cover">
+                    <div class="absolute inset-0 flex items-center" style="background:linear-gradient(to right, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.25) 60%, transparent 100%);">
+                        <div class="px-8 md:px-16 max-w-lg">
+                            <span class="text-xs tracking-[0.3em] uppercase font-semibold" style="color:#FDDCCC;">Limited Offer</span>
+                            <h2 class="font-display text-3xl md:text-5xl text-white font-semibold mt-2 leading-tight">Get 30% Off<br>Your First Order</h2>
+                            <p class="text-white/70 mt-3 text-sm md:text-base">Use code <span class="font-bold" style="color:#FDDCCC;">GLOW30</span> at checkout</p>
+                            <button onclick="navigateTo('products')" class="mt-6 px-8 py-3 rounded-full bg-white font-semibold text-sm hover:shadow-lg transition-all" style="color:#B76E79;">Shop Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    <section class="grad-bg" style="padding:60px 20px;">
+      <div style="max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:24px;text-align:center;" id="statsGrid">
+        <div class="sr from-up glass" style="border-radius:20px;padding:28px 16px;transition-delay:.0s">
+          <p class="font-display stat-num grad-text" style="font-size:2.4rem;font-weight:700;" data-count="50000">0</p>
+          <p style="font-size:12px;color:var(--text2);margin-top:4px;font-weight:500;">Happy Customers</p>
+        </div>
+        <div class="sr from-up glass" style="border-radius:20px;padding:28px 16px;transition-delay:.1s">
+          <p class="font-display stat-num grad-text" style="font-size:2.4rem;font-weight:700;" data-count="200">0</p>
+          <p style="font-size:12px;color:var(--text2);margin-top:4px;font-weight:500;">Premium Products</p>
+        </div>
+        <div class="sr from-up glass" style="border-radius:20px;padding:28px 16px;transition-delay:.2s">
+          <p class="font-display stat-num grad-text" style="font-size:2.4rem;font-weight:700;" data-count="98">0</p>
+          <p style="font-size:12px;color:var(--text2);margin-top:4px;font-weight:500;">% Satisfaction Rate</p>
+        </div>
+        <div class="sr from-up glass" style="border-radius:20px;padding:28px 16px;transition-delay:.3s">
+          <p class="font-display stat-num grad-text" style="font-size:2.4rem;font-weight:700;" data-count="15">0</p>
+          <p style="font-size:12px;color:var(--text2);margin-top:4px;font-weight:500;">Awards Won</p>
+        </div>
+      </div>
+    </section>
+
+     <section class="py-20" style="background:linear-gradient(135deg, #FDE8EF 0%, #F5E1DA 50%, #E8D5E0 100%);">
+            <div class="max-w-2xl mx-auto px-4 text-center reveal">
+                <i class="fas fa-envelope-open-text text-3xl mb-4" style="color:#B76E79;"></i>
+                <h2 class="font-display text-2xl md:text-3xl font-semibold text-gray-800 mb-2">Stay Beautiful</h2>
+                <p class="text-gray-600 text-sm mb-6">Subscribe to get exclusive offers, beauty tips, and new product alerts.</p>
+                <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                    <input type="email" id="newsletterEmail" placeholder="Enter your email" class="inp flex-1 px-6 py-3.5 rounded-full text-sm" style="background:white;">
+                    <button onclick="subscribeNewsletter()" class="grad-btn px-8 py-3.5 rounded-full text-white font-semibold text-sm shadow-lg">Subscribe</button>
+                </div>
+            </div>
+        </section>
+
+     <footer style="background:#1C1414; color:white;" class="pt-16 pb-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                    <div>
+                        <div class="flex items-center gap-2 mb-4">
+                            <div class="w-9 h-9 rounded-full grad-btn flex items-center justify-center"><i class="fas fa-spa text-white text-sm"></i></div>
+                            <span class="font-display text-xl font-semibold">GlowBeauty</span>
+                        </div>
+                        <p style="color:#9E8A8A;" class="text-sm leading-relaxed">Empowering beauty through premium, ethically-sourced cosmetics that make you feel confident and radiant.</p>
+                        <div class="flex gap-3 mt-5">
+                            <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors" style="background:rgba(255,255,255,0.08);"><i class="fab fa-instagram text-sm" style="color:#9E8A8A;"></i></a>
+                            <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors" style="background:rgba(255,255,255,0.08);"><i class="fab fa-facebook-f text-sm" style="color:#9E8A8A;"></i></a>
+                            <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors" style="background:rgba(255,255,255,0.08);"><i class="fab fa-tiktok text-sm" style="color:#9E8A8A;"></i></a>
+                            <a href="#" class="w-9 h-9 rounded-full flex items-center justify-center transition-colors" style="background:rgba(255,255,255,0.08);"><i class="fab fa-pinterest-p text-sm" style="color:#9E8A8A;"></i></a>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-display text-lg font-semibold mb-4">Quick Links</h4>
+                        <ul class="space-y-2.5">
+                            <li><a href="#" onclick="navigateTo('home')" style="color:#9E8A8A;" class="hover:text-rg-light transition-colors text-sm">Home</a></li>
+                            <li><a href="#" onclick="navigateTo('products')" style="color:#9E8A8A;" class="transition-colors text-sm">Products</a></li>
+                            <li><a href="#" style="color:#9E8A8A;" class="transition-colors text-sm">About Us</a></li>
+                            <li><a href="#" style="color:#9E8A8A;" class="transition-colors text-sm">Blog</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-display text-lg font-semibold mb-4">Customer Care</h4>
+                        <ul class="space-y-2.5">
+                            <li><a href="#" style="color:#9E8A8A;" class="transition-colors text-sm">FAQ</a></li>
+                            <li><a href="#" style="color:#9E8A8A;" class="transition-colors text-sm">Shipping Info</a></li>
+                            <li><a href="#" style="color:#9E8A8A;" class="transition-colors text-sm">Returns & Exchanges</a></li>
+                            <li><a href="#" style="color:#9E8A8A;" class="transition-colors text-sm">Privacy Policy</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-display text-lg font-semibold mb-4">Contact Us</h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-center gap-3 text-sm" style="color:#9E8A8A;"><i class="fas fa-map-marker-alt w-4" style="color:#B76E79;"></i>123 Beauty Ave, New York, NY</li>
+                            <li class="flex items-center gap-3 text-sm" style="color:#9E8A8A;"><i class="fas fa-phone w-4" style="color:#B76E79;"></i>+1 (555) 123-4567</li>
+                            <li class="flex items-center gap-3 text-sm" style="color:#9E8A8A;"><i class="fas fa-envelope w-4" style="color:#B76E79;"></i>hello@glowbeauty.com</li>
+                            <li class="flex items-center gap-3 text-sm" style="color:#9E8A8A;"><i class="fas fa-clock w-4" style="color:#B76E79;"></i>Mon – Sat: 9AM – 8PM</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t pt-6 flex flex-col md:flex-row items-center justify-between gap-4" style="border-color:rgba(255,255,255,0.08);">
+                    <p style="color:#6E5E5E;" class="text-xs">© 2025 GlowBeauty. All rights reserved.</p>
+                    <div class="flex items-center gap-3">
+                        <img src="https://img.icons8.com/color/32/visa.png" alt="Visa" class="h-6 opacity-50 hover:opacity-100 transition-opacity">
+                        <img src="https://img.icons8.com/color/32/mastercard-logo.png" alt="MC" class="h-6 opacity-50 hover:opacity-100 transition-opacity">
+                        <img src="https://img.icons8.com/color/32/paypal.png" alt="PP" class="h-6 opacity-50 hover:opacity-100 transition-opacity">
+                        <img src="https://img.icons8.com/color/32/apple-pay.png" alt="Apple Pay" class="h-6 opacity-50 hover:opacity-100 transition-opacity">
+                    </div>
+                </div>
+            </div>
+        </footer>
+    
+  </div>
+
+  <div id="productsPage" class="page">
+    <div style="padding-top:84px;min-height:100svh;background:var(--cream);">
+      <div style="max-width:1280px;margin:0 auto;padding:32px 20px 60px;">
+        <div style="text-align:center;margin-bottom:36px;" class="sr from-up">
+          <span style="font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--rg);font-weight:600;">Our Collection</span>
+          <h1 class="font-display" style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:600;color:#2d1f1f;margin-top:8px;">All Products</h1>
+          <div style="width:56px;height:2px;background:linear-gradient(90deg,var(--rg),var(--rg2));border-radius:2px;margin:14px auto 0;"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:20px;" class="sr from-up">
+          <div style="position:relative;">
+            <i class="fas fa-search" style="position:absolute;left:16px;top:50%;transform:translateY(-50%);color:rgba(183,110,121,.5);font-size:13px;"></i>
+            <input type="text" id="searchIn" oninput="filterProds()" placeholder="Search products..." class="inp" style="width:100%;padding:13px 46px 13px 44px;border-radius:16px;font-size:14px;">
+            <button id="srClearBtn" onclick="clearSearch()" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#bbb;font-size:13px;display:none;"><i class="fas fa-times"></i></button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="filterBtns">
+            <button class="filter-btn active" data-cat="all" onclick="setCat('all')">All</button>
+            <button class="filter-btn" data-cat="lipstick" onclick="setCat('lipstick')">💄 Lipstick</button>
+            <button class="filter-btn" data-cat="foundation" onclick="setCat('foundation')">🧴 Foundation</button>
+            <button class="filter-btn" data-cat="eyeshadow" onclick="setCat('eyeshadow')">🎨 Eyeshadow</button>
+            <button class="filter-btn" data-cat="skincare" onclick="setCat('skincare')">🌿 Skincare</button>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <select id="priceF" onchange="filterProds()" class="inp" style="padding:10px 14px;border-radius:12px;font-size:13px;cursor:pointer;flex:1;min-width:140px;">
+              <option value="all">All Prices</option>
+              <option value="0-25">Under $25</option>
+              <option value="25-50">$25 – $50</option>
+              <option value="50+">Over $50</option>
+            </select>
+            <select id="sortF" onchange="filterProds()" class="inp" style="padding:10px 14px;border-radius:12px;font-size:13px;cursor:pointer;flex:1;min-width:140px;">
+              <option value="">Sort: Default</option>
+              <option value="price-asc">Price: Low → High</option>
+              <option value="price-desc">Price: High → Low</option>
+              <option value="rating">Top Rated</option>
+              <option value="name">Name A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="prodCount" style="font-size:13px;color:#bbb;margin-bottom:20px;"></p>
+        <div id="prodsGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;"></div>
+        <div id="noRes" style="display:none;text-align:center;padding:80px 20px;">
+          <div style="width:88px;height:88px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;"><i class="fas fa-search" style="font-size:28px;color:rgba(183,110,121,.5);"></i></div>
+          <h3 class="font-display" style="font-size:1.4rem;color:#555;">No products found</h3>
+          <p style="color:#bbb;font-size:13px;margin-top:8px;">Try adjusting your search or filters</p>
+          <button onclick="resetFilters()" class="grad-btn" style="margin-top:20px;padding:12px 28px;border-radius:999px;color:white;font-size:13px;font-weight:600;border:none;cursor:pointer;">Reset Filters</button>
+        </div>
+      </div>
+    </div>
+    <footer style="background:#1a1010;padding:18px 20px;text-align:center;"><p style="font-size:12px;color:rgba(255,255,255,.2);">© 2025 GlowBeauty. All rights reserved.</p></footer>
+  </div>
+
+  <div id="wishlistPage" class="page">
+    <div style="padding-top:84px;min-height:100svh;background:var(--cream);">
+      <div style="max-width:1280px;margin:0 auto;padding:32px 20px 60px;">
+        <div style="text-align:center;margin-bottom:36px;" class="sr from-up">
+          <span style="font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--rg);font-weight:600;">Saved Items</span>
+          <h1 class="font-display" style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:600;color:#2d1f1f;margin-top:8px;">My Wishlist</h1>
+          <div style="width:56px;height:2px;background:linear-gradient(90deg,var(--rg),var(--rg2));border-radius:2px;margin:14px auto 0;"></div>
+        </div>
+        <div id="wishGrid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;"></div>
+        <div id="emptyWish" style="display:none;text-align:center;padding:80px 20px;">
+          <div class="empty-icon" style="width:120px;height:120px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;"><i class="fas fa-heart" style="font-size:44px;color:rgba(183,110,121,.4);"></i></div>
+          <h3 class="font-display" style="font-size:1.6rem;color:#555;margin-bottom:8px;">Your Wishlist is Empty</h3>
+          <p style="color:#bbb;font-size:13px;margin-bottom:28px;">Save your favourite products to find them here later!</p>
+          <button onclick="goto('products')" class="grad-btn" style="padding:13px 32px;border-radius:999px;color:white;font-size:14px;font-weight:600;border:none;cursor:pointer;">Browse Products</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cartPage" class="page">
+    <div style="padding-top:84px;min-height:100svh;background:var(--cream);">
+      <div style="max-width:960px;margin:0 auto;padding:32px 20px 60px;">
+        <div style="text-align:center;margin-bottom:36px;" class="sr from-up">
+          <span style="font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--rg);font-weight:600;">Review & Checkout</span>
+          <h1 class="font-display" style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:600;color:#2d1f1f;margin-top:8px;">Your Cart</h1>
+          <div style="width:56px;height:2px;background:linear-gradient(90deg,var(--rg),var(--rg2));border-radius:2px;margin:14px auto 0;"></div>
+        </div>
+
+        <div id="cartItems" style="display:flex;flex-direction:column;gap:14px;"></div>
+
+        <div id="emptyCart" style="display:none;text-align:center;padding:80px 20px;">
+          <div class="empty-icon" style="width:120px;height:120px;border-radius:50%;background:var(--pink);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;"><i class="fas fa-shopping-bag" style="font-size:44px;color:rgba(183,110,121,.4);"></i></div>
+          <h3 class="font-display" style="font-size:1.6rem;color:#555;margin-bottom:8px;">Your Cart is Empty</h3>
+          <p style="color:#bbb;font-size:13px;margin-bottom:28px;">Add some beauty products to get started!</p>
+          <button onclick="goto('products')" class="grad-btn" style="padding:13px 32px;border-radius:999px;color:white;font-size:14px;font-weight:600;border:none;cursor:pointer;">Start Shopping</button>
+        </div>
+
+        <div id="cartSummary" style="display:none;margin-top:24px;">
+          <div class="glass" style="border-radius:24px;padding:28px;box-shadow:0 10px 36px rgba(183,110,121,.1);">
+            <h3 class="font-display" style="font-size:1.3rem;font-weight:600;color:#2d1f1f;margin-bottom:22px;">Order Summary</h3>
+            <div style="display:flex;flex-direction:column;gap:12px;font-size:14px;">
+              <div style="display:flex;justify-content:space-between;color:var(--text2);"><span>Subtotal</span><span id="sumSub" style="font-weight:500;">$0.00</span></div>
+              <div style="display:flex;justify-content:space-between;color:var(--text2);"><span>Shipping</span><span id="sumShip" style="font-weight:500;color:#16a34a;">Free</span></div>
+              <div style="display:flex;justify-content:space-between;color:var(--text2);"><span>Tax (8%)</span><span id="sumTax" style="font-weight:500;">$0.00</span></div>
+              <div id="discRow" style="display:none;justify-content:space-between;color:#16a34a;"><span>Discount (GLOW30)</span><span id="discAmt">-$0.00</span></div>
+              <hr style="border:none;border-top:1px solid rgba(183,110,121,.12);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="font-display" style="font-size:1.1rem;font-weight:600;color:#2d1f1f;">Total</span>
+                <span id="sumTotal" class="font-display grad-text" style="font-size:1.5rem;font-weight:700;">$0.00</span>
+              </div>
+            </div>
+ 
+            <div style="margin-top:20px;">
+              <div id="promoInput" style="display:flex;gap:8px;">
+                <input type="text" id="promoIn" placeholder="Promo code (GLOW30)" class="inp" style="flex:1;padding:11px 16px;border-radius:14px;font-size:13px;">
+                <button onclick="applyPromo()" class="grad-btn" style="padding:11px 18px;border-radius:14px;color:white;font-size:13px;font-weight:600;border:none;cursor:pointer;">Apply</button>
+              </div>
+              <div id="promoSuccess" style="display:flex;align-items:center;gap:8px;font-size:13px;color:#16a34a;margin-top:8px;">
+                <i class="fas fa-check-circle"></i><span>Code <strong>GLOW30</strong> applied — 30% off!</span>
+                <button onclick="removePromo()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#bbb;font-size:12px;"><i class="fas fa-times"></i></button>
+              </div>
+            </div>
+            <button onclick="doCheckout()" class="grad-btn ripple-host" style="width:100%;margin-top:18px;padding:16px;border-radius:18px;color:white;font-weight:600;font-size:15px;border:none;cursor:pointer;letter-spacing:.03em;position:relative;overflow:hidden;">
+              <i class="fas fa-lock" style="margin-right:8px;font-size:12px;"></i>Proceed to Checkout
+            </button>
+            <button onclick="clearCart()" style="width:100%;margin-top:10px;padding:13px;border-radius:18px;border:1.5px solid rgba(239,68,68,.22);color:#f87171;background:transparent;cursor:pointer;font-size:13px;font-weight:500;transition:background .25s,color .25s;" onmouseover="this.style.background='rgba(239,68,68,.05)'" onmouseout="this.style.background='transparent'">
+              <i class="fas fa-trash-alt" style="margin-right:6px;font-size:11px;"></i>Clear Cart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<script src="js/script.js"></script>
+</body>
+</html>
